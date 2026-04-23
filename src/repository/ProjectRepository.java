@@ -90,7 +90,11 @@ public class ProjectRepository {
             int total = sorted.size();
             int page = params.page <= 0 ? 1 : params.page;
             int pageSize = params.pageSize <= 0 ? 10 : params.pageSize;
-            int totalPages = (total + pageSize - 1) / pageSize;
+            int totalPages = total > 0 ? (total + pageSize - 1) / pageSize : 1;
+
+            if (total > 0 && page > totalPages) {
+                page = totalPages;
+            }
 
             int fromIndex = (page - 1) * pageSize;
             int toIndex = Math.min(fromIndex + pageSize, total);
