@@ -232,6 +232,10 @@ async function loadProjects() {
     const queryString = buildQueryString(queryParams);
     const data = await request(API + queryString);
     
+    if (data.page !== undefined) {
+      currentPage = data.page;
+    }
+    
     renderTable(data.data || []);
     renderPagination({
       total: data.total || 0,
