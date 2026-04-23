@@ -57,6 +57,66 @@
       </form>
     </div>
 
+    <div class="card filter-bar">
+      <div class="filter-title">搜索筛选</div>
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label>关键字</label>
+          <input type="text" id="filterKeyword" placeholder="搜索项目名/说明..." />
+        </div>
+        <div class="filter-field">
+          <label>状态</label>
+          <select id="filterStatus">
+            <option value="">全部</option>
+            <option>未开始</option>
+            <option>建设中</option>
+            <option>已完成</option>
+            <option>延期</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label>优先级</label>
+          <select id="filterLevel">
+            <option value="">全部</option>
+            <option>高</option>
+            <option>中</option>
+            <option>低</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label>开始日期 从</label>
+          <input type="date" id="filterStartDateFrom" />
+        </div>
+        <div class="filter-field">
+          <label>到</label>
+          <input type="date" id="filterStartDateTo" />
+        </div>
+        <div class="filter-field">
+          <label>排序方式</label>
+          <select id="sortBy">
+            <option value="id">按 ID</option>
+            <option value="startDate">按开始时间</option>
+            <option value="level">按优先级</option>
+            <option value="status">按状态</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label>排序方向</label>
+          <select id="sortDir">
+            <option value="asc">升序</option>
+            <option value="desc">降序</option>
+          </select>
+        </div>
+        <div class="filter-field filter-actions">
+          <label>&nbsp;</label>
+          <div>
+            <button type="button" class="filter-btn" onclick="applyFilter()">搜索</button>
+            <button type="button" class="filter-btn secondary" onclick="resetFilter()">重置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <table>
         <thead>
@@ -72,6 +132,21 @@
         </thead>
         <tbody id="projectTable"></tbody>
       </table>
+
+      <div class="pagination" id="pagination">
+        <span class="pagination-info" id="paginationInfo"></span>
+        <div class="pagination-buttons" id="paginationButtons"></div>
+        <div class="pagination-size">
+          每页显示：
+          <select id="pageSize" onchange="changePageSize()">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+          条
+        </div>
+      </div>
     </div>
   </div>
 

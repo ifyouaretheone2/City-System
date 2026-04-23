@@ -1,6 +1,9 @@
 package controller;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -8,6 +11,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import model.Project;
+import repository.ProjectRepository;
 import service.ProjectService;
 import util.HttpUtil;
 import util.IOUtil;
@@ -70,9 +74,69 @@ public class ProjectHandler implements HttpHandler {
     }
 
     private void listProjects(HttpExchange exchange) throws IOException {
-        List<Project> projects = service.listAll();
-        String json = "{\"data\":" + JsonUtil.toJsonArray(projects) + ",\"count\":" + projects.size() + "}";
+        String queryString = exchange.getRequestURI().getQuery();
+        Map<String, String> queryParams = parseQuery(queryString);
+
+        ProjectRepository.FilterParams params = new ProjectRepository.FilterParams();
+        params.keyword = queryParams.get("keyword");
+        params.status = queryParams.get("status");
+        params.level = queryParams.get("level");
+        params.startDateFrom = queryParams.get("startDateFrom");
+        params.startDateTo = queryParams.get("startDateTo");
+        params.sortBy = queryParams.get("sortBy");
+        params.sortDir = queryParams.get("sortDir");
+
+        try {
+            String pageStr = queryParams.get("page");
+            params.page = pageStr != null ? Integer.parseInt(pageStr) : 1;
+        } catch (NumberFormatException e) {
+            params.page = 1;
+        }
+
+        try {
+            String pageSizeStr = queryParams.get("pageSize");
+            params.pageSize = pageSizeStr != null ? Integer.parseInt(pageSizeStr) : 10;
+        } catch (NumberFormatException e) {
+            params.pageSize = 10;
+        }
+
+        ProjectRepository.PageResult result = service.listByFilter(params);
+
+        String json = "{"
+                + "\"data\":" + JsonUtil.toJsonArray(result.data) + ","
+                + "\"total\":" + result.total + ","
+                + "\"page\":" + result.page + ","
+                + "\"pageSize\":" + result.pageSize + ","
+                + "\"totalPages\":" + result.totalPages
+                + "}";
+
         HttpUtil.send(exchange, 200, "application/json; charset=utf-8", json);
+    }
+
+    private Map<String, String> parseQuery(String queryString) {
+        Map<String, String> params = new HashMap<>();
+        if (queryString == null || queryString.isEmpty()) {
+            return params;
+        }
+
+        String[] pairs = queryString.split("&");
+        for (String pair : pairs) {
+            int idx = pair.indexOf('=');
+            if (idx > 0) {
+                String key = decodeURL(pair.substring(0, idx));
+                String value = idx < pair.length() - 1 ? decodeURL(pair.substring(idx + 1)) : "";
+                params.put(key, value);
+            }
+        }
+        return params;
+    }
+
+    private String decodeURL(String s) {
+        try {
+            return URLDecoder.decode(s, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            return s;
+        }
     }
 
     private void createProject(HttpExchange exchange) throws IOException {
