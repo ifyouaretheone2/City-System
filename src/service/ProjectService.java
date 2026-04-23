@@ -14,6 +14,10 @@ public class ProjectService {
         return ProjectRepository.findAll();
     }
 
+    public ProjectRepository.PageResult listByFilter(ProjectRepository.FilterParams params) {
+        return ProjectRepository.findByFilter(params);
+    }
+
     public Project createProject(Map<String, String> params) {
         String name = ValidationUtil.required(params, "name");
         String description = params.getOrDefault("description", "");
